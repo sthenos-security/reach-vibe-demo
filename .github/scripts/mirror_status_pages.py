@@ -169,7 +169,8 @@ def main(argv: list[str] | None = None) -> int:
         html = fetch(page_url, attempts=args.attempts, delay=args.retry_delay)
         # A status page that came back as an error page is worse than a missing
         # one: it publishes as though the lane had reported something.
-        if "<html" not in html.lower():
+        # A valid HTML5 page may omit <html> (the throwdown failure-status page did; every publish failed on 2026-11-08).
+        if "<html" not in html.lower() and "<!doctype html" not in html.lower():
             raise SystemExit(f"error: {page_url} did not return HTML")
         rewritten = rewrite(html, page_url=page_url, local_path=local_path,
                             source=source, pages=pages, fetched_at=fetched_at)
