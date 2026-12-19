@@ -44,6 +44,8 @@ concurrency:
 jobs:
   publish:
     name: Copy the four status pages
+    # A proof run (Run Claude Demo with proof_source_ref) publishes nothing.
+    if: ${{ github.event_name != 'workflow_run' || !contains(github.event.workflow_run.display_title, '[proof ') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:
