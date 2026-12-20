@@ -30,7 +30,7 @@ jobs:
     name: Claude demo live stages
     runs-on: ubuntu-latest
     environment: demo-dispatch
-    timeout-minutes: 60
+    timeout-minutes: 95
     env:
       PRIVATE_REPO: sthenos-security/reach-vibe-throwdown
     steps:
@@ -61,8 +61,8 @@ jobs:
               echo "| model tokens | 53,000-600,000 total |"
               echo "| input tokens | 28,000-370,000 |"
               echo "| output tokens | 25,000-230,000 |"
-              echo "| runtime | roughly 19-60 minutes; the uncapped estimate can reach 84 minutes, but the run has a 60 minute hard cap |"
-              echo "| budget basis | demo app generation plus as many verification-driven remediation passes as the one-hour cap permits |"
+              echo "| runtime | roughly 19-90 minutes: up to 60 for generation, scans and publish plus a 30 minute remediation wall; 95 minute hard cap |"
+              echo "| budget basis | demo app generation plus as many verification-driven remediation passes as the 30 minute remediation wall permits |"
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -102,9 +102,8 @@ jobs:
                 run: privateRunLabel,
                 source: 'generated',
                 scan_mode: 'real',
-                agent_timeout_sec: 'auto',
                 generate_timeout_sec: 'auto',
-                absolute_max_sec: 'auto',
+                remediation_wall_minutes: '30',
                 pipeline_timeout_sec: '3600',
                 deep_remediation: 'off',
                 // Investor root. Explicit, never omit: throwdown defaults to

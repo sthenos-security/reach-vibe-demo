@@ -69,7 +69,7 @@ def test_public_workflows_mirror_private_live_stages() -> None:
     for path in _workflow_paths():
         text = _text(path)
 
-        assert "timeout-minutes: 60" in text
+        assert "timeout-minutes: 95" in text
         assert "id: dispatch" in text
         assert "private_run_id" in text
         assert "const publicRunId = String(context.runId);" in text
@@ -79,7 +79,7 @@ def test_public_workflows_mirror_private_live_stages() -> None:
         assert "model tokens | 53,000-600,000 total" in text
         assert "input tokens | 28,000-370,000" in text
         assert "output tokens | 25,000-230,000" in text
-        assert "60 minute hard cap" in text
+        assert "95 minute hard cap" in text
         assert "wait_private_job" in text
         assert "surface_private_failure" in text
         assert "Collecting redacted private failure diagnostics" in text
@@ -122,6 +122,15 @@ def test_public_workflows_use_demo_dispatch_environment() -> None:
         assert "github-token: ${{ secrets.REACH_DEMO_RUNNER_DISPATCH_TOKEN }}" in text
 
 
+def test_launchers_leave_pass_time_to_reachctl_and_set_the_remediation_wall() -> None:
+    """C2: no per-pass pin; the remediation wall is its own input."""
+    for path in _workflow_paths():
+        text = _text(path)
+        assert "agent_timeout_sec" not in text
+        assert "absolute_max_sec" not in text
+        assert "remediation_wall_minutes: '30'" in text
+
+
 def test_workflows_have_only_bounded_user_inputs() -> None:
     for path in _workflow_paths():
         text = _text(path)
@@ -135,9 +144,7 @@ def test_workflows_have_only_bounded_user_inputs() -> None:
         assert "scan_mode: 'real'" in text
         assert "publish_client: 'demo'" in text
         assert "allow_publish: 'true'" in text
-        assert "agent_timeout_sec: 'auto'" in text
         assert "generate_timeout_sec: 'auto'" in text
-        assert "absolute_max_sec: 'auto'" in text
         assert "pipeline_timeout_sec: '3600'" in text
         assert "'refresh-pages': 're-publish only (rebuild the pages from the last run)'" in text
         assert "'full-demo': 'everything (generate, scan, remediate, publish)'" in text
