@@ -143,7 +143,9 @@ def test_workflows_have_only_bounded_user_inputs() -> None:
         assert "source: 'generated'" in text
         assert "scan_mode: 'real'" in text
         assert "publish_client: 'demo'" in text
-        assert "allow_publish: 'true'" in text
+        # A proof (source) run publishes nothing; a release run publishes.
+        assert "allow_publish: proofRef ? 'false' : 'true'" in text
+        assert "allow_publish: 'true'" not in text
         assert "generate_timeout_sec: 'auto'" in text
         assert "pipeline_timeout_sec: '3600'" in text
         assert "'refresh-pages': 're-publish only (rebuild the pages from the last run)'" in text
@@ -328,4 +330,19 @@ def test_public_dispatches_pin_demo_client_independent_of_lab() -> None:
         text = _text(path)
         assert "publish_client: 'demo'" in text
         assert "publish_client: 'lab'" not in text
-        assert "allow_publish: 'true'" in text
+        # A proof (source) run publishes nothing; a release run publishes.
+        assert "allow_publish: proofRef ? 'false' : 'true'" in text
+        assert "allow_publish: 'true'" not in text
+
+
+def test_every_launcher_proof_run_installs_from_source_and_never_publishes() -> None:
+    """Codex, Cursor and Claude: proof_source_ref set -> reachable_source_ref passed, allow_publish false."""
+    paths = _workflow_paths()
+    assert len(paths) == 3
+    for path in paths:
+        text = _text(path)
+        inputs = text.split("permissions:", maxsplit=1)[0]
+        assert "proof_source_ref:" in inputs
+        assert "const proofRef = '${{ github.event.inputs.proof_source_ref }}'.trim();" in text
+        assert "reachable_source_ref: proofRef," in text
+        assert "allow_publish: proofRef ? 'false' : 'true'" in text
